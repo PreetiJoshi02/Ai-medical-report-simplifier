@@ -1,0 +1,20 @@
+patient_name,age,gender,complex,simple
+Rahul Sharma,45,Male,"Patient reports persistent hypertension with dizziness and fatigue.
+Blood pressure levels remain elevated during examination.","Patient has high blood pressure with tiredness and dizziness.
+His BP is higher than normal."
+
+Priya Verma,52,Female,"Patient experienced myocardial infarction with severe chest discomfort.
+Pain radiates towards the left arm and shoulder.","Patient had a heart attack causing chest pain.
+The pain is spreading to the left arm."
+
+Arjun Patel,38,Male,"Patient complains of dyspnea along with chest tightness during activity.
+Breathing difficulty increases while climbing stairs.","Patient has breathing difficulty and chest tightness.
+Symptoms become worse during physical activity."
+
+Sneha Reddy,29,Female,"Patient diagnosed with diabetes mellitus after elevated glucose findings.
+Frequent thirst and increased urination are observed.","Patient has diabetes with high sugar levels.
+She feels thirsty often and urinates more."
+
+Karan Mehta,34,Male,"Patient reports recurrent cephalalgia associated with stress and eye strain.
+Pain intensity increases during working hours.","Patient has repeated headaches due to stress.
+The headache becomes worse while working."
