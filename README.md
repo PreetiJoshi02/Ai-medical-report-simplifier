@@ -150,6 +150,20 @@ Open your browser and navigate to: **`http://127.0.0.1:5000`**
 
 ---
 
+## ☁️ Deploying to Vercel
+
+MediLens AI is pre-configured for seamless **1-Click / Git Deployment on Vercel**:
+
+1. Push your repository to GitHub (or use your existing fork/repo).
+2. Go to [Vercel Dashboard](https://vercel.com/new) and click **"Add New Project"** -> **"Import Git Repository"**.
+3. Select `Ai-medical-report-simplifier`.
+4. **Configure Environment Variables** (under *Project Settings* -> *Environment Variables*):
+   - `GEMINI_API_KEY`: *(Optional)* Your Google Gemini API Key.
+   - `FLASK_SECRET_KEY`: A secure random string for sessions.
+5. Click **"Deploy"**. Vercel will detect `vercel.json` and build the serverless functions automatically!
+
+---
+
 ## 🧪 Running Automated Tests
 
 Run the full unit test suite covering OCR, NLP parsing, classification, PDF generation, and REST routes:

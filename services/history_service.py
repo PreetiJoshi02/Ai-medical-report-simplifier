@@ -11,10 +11,16 @@ class HistoryService:
 
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
-            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            data_dir = os.path.join(base_dir, "data")
-            os.makedirs(data_dir, exist_ok=True)
-            db_path = os.path.join(data_dir, "medilens.db")
+            if os.environ.get("VERCEL"):
+                db_path = "/tmp/medilens.db"
+            else:
+                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                data_dir = os.path.join(base_dir, "data")
+                try:
+                    os.makedirs(data_dir, exist_ok=True)
+                    db_path = os.path.join(data_dir, "medilens.db")
+                except Exception:
+                    db_path = "/tmp/medilens.db"
 
         self.db_path = db_path
         self._init_db()
