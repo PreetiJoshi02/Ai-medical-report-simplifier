@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Medical Reports — MediLens AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="text-center max-w-700 mx-auto mb-4">
+    <h2 class="fw-bold text-dark mb-2">Compare Sequential Reports</h2>
+    <p class="text-muted">
+      Compare test parameters side-by-side across two distinct timeframes (e.g. Baseline vs Follow-up) to track numerical differences with neutral trend insights.
+    </p>
+  </div>
+
+  <!-- Report Selector Form -->
+  <div class="glass-card p-4 mb-4">
+    <form method="GET" action="{{ url_for('compare_page') }}" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="rep1Select" class="form-label fw-bold text-dark small">Report 1 (Earlier / Baseline)</label>
+        <select class="form-select" id="rep1Select" name="rep1" required>
+          <option value="">-- Choose First Report --</option>
+          {% for r in available_reports %}
+            <option value="{{ r.id }}" {% if selected_rep1_id == r.id %}selected{% endif %}>
+              {{ r.patient_name }} ({{ r.created_at }}) - {{ r.filename }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-5">
+        <label for="rep2Select" class="form-label fw-bold text-dark small">Report 2 (Later / Follow-up)</label>
+        <select class="form-select" id="rep2Select" name="rep2" required>
+          <option value="">-- Choose Second Report --</option>
+          {% for r in available_reports %}
+            <option value="{{ r.id }}" {% if selected_rep2_id == r.id %}selected{% endif %}>
+              {{ r.patient_name }} ({{ r.created_at }}) - {{ r.filename }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-medilens w-100">
+          <i class="bi bi-arrow-left-right me-1"></i> Compare
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if comparison_data and not comparison_data.error %}
+  <!-- Comparison Results View -->
+  <div class="glass-card p-4 p-md-5 mb-4 animate-fade-in">
+    
+    <!-- Meta Summary Bar -->
+    <div class="row g-3 mb-4 pb-3 border-bottom">
+      <div class="col-md-6 border-end-md">
+        <div class="badge bg-primary-subtle text-primary border mb-1">Baseline Report</div>
+        <h5 class="fw-bold text-dark mb-0">{{ comparison_data.report_1.name }}</h5>
+        <div class="text-muted small">Date: {{ comparison_data.report_1.date }} • {{ comparison_data.report_1.filename }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="badge bg-success-subtle text-success border mb-1">Follow-up Report</div>
+        <h5 class="fw-bold text-dark mb-0">{{ comparison_data.report_2.name }}</h5>
+        <div class="text-muted small">Date: {{ comparison_data.report_2.date }} • {{ comparison_data.report_2.filename }}</div>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col" style="width: 25%;">Test Parameter</th>
+            <th scope="col" style="width: 20%;">Reference Range</th>
+            <th scope="col" style="width: 18%;">Baseline Result</th>
+            <th scope="col" style="width: 18%;">Follow-up Result</th>
+            <th scope="col" style="width: 19%;">Neutral Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison_data.comparison %}
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">{{ row.test_name }}</div>
+              <small class="text-muted">{{ row.unit }}</small>
+            </td>
+            <td class="text-muted small">{{ row.ref_range or 'N/A' }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold">{{ row.report_1.value }}</span>
+                {% if row.report_1.status != 'N/A' %}
+                  <span class="badge bg-light text-dark border small">{{ row.report_1.status }}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold">{{ row.report_2.value }}</span>
+                {% if row.report_2.status != 'N/A' %}
+                  <span class="badge bg-light text-dark border small">{{ row.report_2.status }}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="badge bg-{{ row.trend_badge }}-subtle text-{{ row.trend_badge }} border border-{{ row.trend_badge }}-subtle p-2">
+                {{ row.trend }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 p-3 bg-light rounded-3 text-muted small border">
+      <i class="bi bi-info-circle me-1"></i> <strong>Clinical Note:</strong> Trend evaluations are mathematical observations. Changes or return to standard ranges do not constitute proof of clinical recovery or disease progression. Consult your doctor for diagnosis.
+    </div>
+
+  </div>
+  {% elif selected_rep1_id and selected_rep2_id and comparison_data.error %}
+    <div class="alert alert-warning text-center p-4">
+      <i class="bi bi-exclamation-triangle fs-3 d-block mb-2"></i>
+      {{ comparison_data.error }}
+    </div>
+  {% else %}
+    <div class="text-center p-5 glass-card">
+      <i class="bi bi-arrow-left-right fs-1 text-muted mb-3 d-block"></i>
+      <h5 class="fw-bold text-dark">Select two reports to compare</h5>
+      <p class="text-muted small">Choose any two saved reports or try our preloaded demo reports above.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

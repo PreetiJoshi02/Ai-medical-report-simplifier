@@ -1,20 +1,13 @@
 patient_name,age,gender,complex,simple
-Rahul Sharma,45,Male,"Patient reports persistent hypertension with dizziness and fatigue.
-Blood pressure levels remain elevated during examination.","Patient has high blood pressure with tiredness and dizziness.
-His BP is higher than normal."
-
-Priya Verma,52,Female,"Patient experienced myocardial infarction with severe chest discomfort.
-Pain radiates towards the left arm and shoulder.","Patient had a heart attack causing chest pain.
-The pain is spreading to the left arm."
-
-Arjun Patel,38,Male,"Patient complains of dyspnea along with chest tightness during activity.
-Breathing difficulty increases while climbing stairs.","Patient has breathing difficulty and chest tightness.
-Symptoms become worse during physical activity."
-
-Sneha Reddy,29,Female,"Patient diagnosed with diabetes mellitus after elevated glucose findings.
-Frequent thirst and increased urination are observed.","Patient has diabetes with high sugar levels.
-She feels thirsty often and urinates more."
-
-Karan Mehta,34,Male,"Patient reports recurrent cephalalgia associated with stress and eye strain.
-Pain intensity increases during working hours.","Patient has repeated headaches due to stress.
-The headache becomes worse while working."
+Rahul Sharma,45,Male,"Patient reports persistent hypertension with dizziness and fatigue. Blood pressure levels remain elevated during examination.","Patient has high blood pressure with tiredness and dizziness. His BP is higher than normal."
+Priya Verma,52,Female,"Patient experienced myocardial infarction with severe chest discomfort. Pain radiates towards the left arm and shoulder.","Patient had a heart attack causing chest pain. The pain is spreading to the left arm."
+Arjun Patel,38,Male,"Patient complains of dyspnea along with chest tightness during activity. Breathing difficulty increases while climbing stairs.","Patient has breathing difficulty and chest tightness. Symptoms become worse during physical activity."
+Sneha Reddy,29,Female,"Patient diagnosed with diabetes mellitus after elevated glucose findings. Frequent thirst and increased urination are observed.","Patient has diabetes with high sugar levels. She feels thirsty often and urinates more."
+Karan Mehta,34,Male,"Patient reports recurrent cephalalgia associated with stress and eye strain. Pain intensity increases during working hours.","Patient has repeated headaches due to stress. The headache becomes worse while working."
+Ananya Sen,42,Female,"Patient presents with microcytic hypochromic anemia with hemoglobin 9.8 g/dL and reduced serum ferritin.","Patient has low blood count and iron deficiency leading to fatigue."
+Rajesh Kumar,50,Male,"Lipid panel demonstrates hypercholesterolemia with elevated low-density lipoprotein cholesterol (LDL-C 165 mg/dL) and borderline triglycerides.","Patient has high bad cholesterol levels in the blood requiring lifestyle attention."
+Meera Nair,31,Female,"Laboratory tests indicate primary hypothyroidism with elevated TSH (7.8 uIU/mL) and borderline low free thyroxine.","Patient has an underactive thyroid gland which can slow metabolism."
+Vikram Singh,58,Male,"Renal panel shows elevated serum creatinine (1.8 mg/dL) and diminished estimated glomerular filtration rate (eGFR 45 mL/min).","Patient has reduced kidney filtration function."
+Deepa Joshi,26,Female,"Diagnostic findings show profound 25-hydroxy vitamin D deficiency (12 ng/mL) with normal serum calcium.","Patient has very low Vitamin D levels which affects bone and muscle health."
+Amitabh Das,63,Male,"Liver function tests reveal mild transaminitis with elevated ALT/SGPT (78 U/L) and AST/SGOT (65 U/L).","Patient has mildly irritated liver enzymes."
+Pooja Gupta,36,Female,"Complete blood count reveals thrombocytopenia with platelet count at 95,000 cells/mcL.","Patient has lower than normal blood platelets which help in clotting."

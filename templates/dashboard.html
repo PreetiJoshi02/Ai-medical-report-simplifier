@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}Report Analysis Dashboard — MediLens AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Dashboard Top Bar: Patient Details & Action Buttons -->
+  <div class="glass-card p-4 mb-4">
+    <div class="row align-items-center g-3">
+      <div class="col-md-7">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+            <i class="bi bi-file-earmark-medical me-1"></i> {{ report.source_type or 'Medical Report' }}
+          </span>
+          <span class="text-muted small">ID: #{{ report.id }}</span>
+          <span class="text-muted small">• {{ report.patient_info.date or report.created_at }}</span>
+        </div>
+        <h3 class="fw-bold text-dark mb-1">
+          <i class="bi bi-person-circle text-primary me-2"></i>{{ report.patient_info.name or 'Patient' }}
+        </h3>
+        <div class="text-muted small d-flex flex-wrap gap-3">
+          <span><strong>Age:</strong> {{ report.patient_info.age or 'Not specified' }}</span>
+          <span><strong>Gender:</strong> {{ report.patient_info.gender or 'Not specified' }}</span>
+          <span><strong>File:</strong> {{ report.filename or 'Uploaded document' }}</span>
+        </div>
+      </div>
+
+      <div class="col-md-5 d-flex flex-wrap justify-content-md-end align-items-center gap-2">
+        <!-- Multilingual Dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary dropdown-toggle btn-sm d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-translate text-primary"></i> <span id="currentLangLabel">English</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><a class="dropdown-item lang-select-btn active" href="#" data-lang="en">English</a></li>
+            <li><a class="dropdown-item lang-select-btn" href="#" data-lang="hi">Hindi (हिंदी)</a></li>
+            <li><a class="dropdown-item lang-select-btn" href="#" data-lang="kn">Kannada (ಕನ್ನಡ)</a></li>
+          </ul>
+        </div>
+
+        <!-- Download PDF -->
+        <a href="{{ url_for('download_report_pdf', report_id=report.id) }}" class="btn btn-medilens-outline btn-sm">
+          <i class="bi bi-file-earmark-pdf text-danger"></i> Download PDF
+        </a>
+
+        <!-- Compare Report -->
+        <a href="{{ url_for('compare_page', rep1=report.id) }}" class="btn btn-medilens-outline btn-sm">
+          <i class="bi bi-arrow-left-right text-info"></i> Compare
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Stat Counters -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card">
+        <div class="metric-icon-box bg-light text-dark">
+          <i class="bi bi-list-check"></i>
+        </div>
+        <div>
+          <div class="metric-val">{{ report.metrics.total_tests }}</div>
+          <div class="metric-lbl">Total Tests</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card" style="border-left: 4px solid var(--status-normal);">
+        <div class="metric-icon-box" style="background: var(--status-normal-bg); color: var(--status-normal);">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div>
+          <div class="metric-val text-success">{{ report.metrics.normal }}</div>
+          <div class="metric-lbl">Normal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card" style="border-left: 4px solid var(--status-low);">
+        <div class="metric-icon-box" style="background: var(--status-low-bg); color: var(--status-low);">
+          <i class="bi bi-arrow-down-circle-fill"></i>
+        </div>
+        <div>
+          <div class="metric-val text-primary">{{ report.metrics.low }}</div>
+          <div class="metric-lbl">Low</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card" style="border-left: 4px solid var(--status-high);">
+        <div class="metric-icon-box" style="background: var(--status-high-bg); color: var(--status-high);">
+          <i class="bi bi-arrow-up-circle-fill"></i>
+        </div>
+        <div>
+          <div class="metric-val text-danger">{{ report.metrics.high }}</div>
+          <div class="metric-lbl">High</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card" style="border-left: 4px solid var(--status-borderline);">
+        <div class="metric-icon-box" style="background: var(--status-borderline-bg); color: var(--status-borderline);">
+          <i class="bi bi-exclamation-circle-fill"></i>
+        </div>
+        <div>
+          <div class="metric-val text-warning">{{ report.metrics.borderline }}</div>
+          <div class="metric-lbl">Borderline</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="metric-stat-card">
+        <div class="metric-icon-box bg-light text-secondary">
+          <i class="bi bi-question-circle"></i>
+        </div>
+        <div>
+          <div class="metric-val text-secondary">{{ report.metrics.unknown }}</div>
+          <div class="metric-lbl">Other</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics & AI Summary Row -->
+  <div class="row g-4 mb-4">
+    <!-- Chart.js Donut -->
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100 d-flex flex-column">
+        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Results Distribution</h6>
+        <div class="flex-grow-1 position-relative" style="min-height: 220px;">
+          <canvas id="reportStatusChart" 
+                  data-normal="{{ report.metrics.normal }}"
+                  data-low="{{ report.metrics.low }}"
+                  data-high="{{ report.metrics.high }}"
+                  data-borderline="{{ report.metrics.borderline }}"
+                  data-unknown="{{ report.metrics.unknown }}">
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Clinical Summary -->
+    <div class="col-lg-8">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-journal-text text-primary me-2"></i>AI Executive Summary</h6>
+          <span class="badge bg-teal-subtle text-primary border border-primary-subtle">Educational Overview</span>
+        </div>
+
+        <p class="text-dark mb-3">
+          {{ report.summary.overall_summary }}
+        </p>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100 border">
+              <div class="fw-semibold text-success small mb-2"><i class="bi bi-check2-all me-1"></i> Normal Parameters:</div>
+              <ul class="list-unstyled small mb-0 d-flex flex-column gap-1 text-muted">
+                {% for n in report.summary.normal_results %}
+                  <li><i class="bi bi-dot text-success"></i> {{ n }}</li>
+                {% else %}
+                  <li>None identified</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100 border">
+              <div class="fw-semibold text-danger small mb-2"><i class="bi bi-exclamation-circle me-1"></i> Out of Reference Range:</div>
+              <ul class="list-unstyled small mb-0 d-flex flex-column gap-1 text-muted">
+                {% for ab in report.summary.abnormal_results %}
+                  <li><i class="bi bi-dot text-danger"></i> {{ ab }}</li>
+                {% else %}
+                  <li class="text-success">All values within normal standard limits</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-light-subtle rounded-3 border-start border-4 border-info">
+          <div class="fw-semibold small text-primary mb-1"><i class="bi bi-chat-heart me-1"></i> Suggested Next Step:</div>
+          <p class="small text-muted mb-0">{{ report.summary.suggested_next_steps }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Test Results & Reference Range Visualizer -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h4 class="fw-bold text-dark mb-0">Extracted Laboratory Parameters</h4>
+      <p class="text-muted small mb-0">Detailed breakdown with laboratory reference range visualizers</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="d-flex flex-wrap gap-2">
+      <div class="input-group input-group-sm" style="width: 220px;">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" id="testSearchInput" class="form-control border-start-0" placeholder="Search test name...">
+      </div>
+
+      <select id="statusFilterSelect" class="form-select form-select-sm" style="width: 140px;">
+        <option value="ALL">All Statuses</option>
+        <option value="NORMAL">🟢 Normal</option>
+        <option value="LOW">🔵 Low</option>
+        <option value="HIGH">🔴 High</option>
+        <option value="BORDERLINE">🟡 Borderline</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- No Matches Alert -->
+  <div id="noMatchesAlert" class="alert alert-light border text-center d-none p-4 mb-4">
+    <i class="bi bi-search fs-3 text-muted mb-2 d-block"></i>
+    <span class="text-muted">No tests match your filter criteria.</span>
+  </div>
+
+  <!-- Test Result Cards Grid -->
+  <div class="row g-4 mb-5" id="testResultsGrid">
+    {% for test in report.tests %}
+    <div class="col-lg-6 test-result-card" data-name="{{ test.test_name }}" data-status="{{ test.status }}" data-category="{{ test.category }}">
+      <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <!-- Card Header -->
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <span class="badge bg-light text-muted border small mb-1">{{ test.category or 'Laboratory Test' }}</span>
+              <h5 class="fw-bold text-dark mb-0">{{ test.test_name }}</h5>
+            </div>
+            <span class="status-pill {{ test.status }}">
+              {% if test.status == 'NORMAL' %}🟢 NORMAL
+              {% elif test.status == 'LOW' %}🔵 LOW
+              {% elif test.status == 'HIGH' %}🔴 HIGH
+              {% elif test.status == 'BORDERLINE' %}🟡 BORDERLINE
+              {% else %}⚪ UNKNOWN{% endif %}
+            </span>
+          </div>
+
+          <!-- Value & Reference Range -->
+          <div class="d-flex justify-content-between align-items-baseline mt-3 mb-1">
+            <div class="d-flex align-items-baseline gap-1">
+              <span class="fs-4 fw-bold {% if test.status == 'NORMAL' %}text-dark{% elif test.status == 'LOW' %}text-primary{% elif test.status == 'HIGH' %}text-danger{% elif test.status == 'BORDERLINE' %}text-warning{% endif %}">
+                {{ test.value }}
+              </span>
+              <span class="text-muted small fw-semibold">{{ test.unit }}</span>
+            </div>
+            <div class="text-muted small">
+              <strong>Reference:</strong> {{ test.reference_range }}
+            </div>
+          </div>
+
+          <!-- Reference Range Slider / Gauge -->
+          {% if test.ref_min is not none and test.ref_max is not none %}
+          <div class="ref-range-container">
+            <div class="gauge-track">
+              <div class="gauge-zone-low"></div>
+              <div class="gauge-zone-normal"></div>
+              <div class="gauge-zone-high"></div>
+              <div class="gauge-pointer" data-val="{{ test.value }}" data-min="{{ test.ref_min }}" data-max="{{ test.ref_max }}">
+                <div class="gauge-pointer-val">{{ test.value }}</div>
+                <div class="gauge-pointer-arrow"></div>
+              </div>
+            </div>
+            <div class="gauge-labels">
+              <span>LOW</span>
+              <span class="text-success fw-bold">NORMAL ({{ test.ref_min }} - {{ test.ref_max }})</span>
+              <span>HIGH</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Plain Language Explanation -->
+          <div class="p-3 bg-light rounded-3 mt-3 border">
+            <div class="fw-semibold small text-primary mb-1"><i class="bi bi-lightbulb me-1"></i> What this means:</div>
+            <p class="small text-muted mb-0 test-explanation-text" 
+               data-en="{{ test.simple_explanation }}"
+               data-hi="{{ test.translations.hi if test.translations else '' }}"
+               data-kn="{{ test.translations.kn if test.translations else '' }}">
+              {{ test.simple_explanation }}
+            </p>
+          </div>
+        </div>
+
+        {% if test.description %}
+        <div class="mt-3 pt-2 border-top text-muted small" style="font-size: 0.78rem;">
+          <i class="bi bi-info-circle me-1"></i> {{ test.description }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Interactive AI Chatbot: "Ask About Your Report" -->
+  <div class="glass-card p-4 p-md-5 mb-4" id="reportChatSection">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="fw-bold text-dark mb-1"><i class="bi bi-chat-dots-fill text-primary me-2"></i>Ask About Your Report</h4>
+        <p class="text-muted small mb-0">Ask questions about your specific findings, abnormal markers, or general terminology.</p>
+      </div>
+      <button type="button" id="clearChatBtn" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear Chat
+      </button>
+    </div>
+
+    <!-- Hidden input with Report ID -->
+    <input type="hidden" id="chatReportId" value="{{ report.id }}">
+
+    <!-- Chat Container -->
+    <div class="chat-container">
+      <!-- Chat Messages Scroll Area -->
+      <div class="chat-messages" id="chatMessagesContainer">
+        <div class="chat-bubble ai animate-fade-in">
+          <div class="d-flex align-items-center gap-2 mb-1 text-primary fw-bold">
+            <i class="bi bi-robot"></i> MediLens Assistant
+          </div>
+          Hello {{ report.patient_info.name or 'there' }}! I am ready to answer any questions about your report findings. You can ask me to explain specific lab tests, what abnormal values mean, or what to discuss with your doctor.
+        </div>
+      </div>
+
+      <!-- Quick Prompt Suggestion Chips -->
+      <div class="chat-quick-chips">
+        <button type="button" class="chip-btn chat-quick-chip" data-prompt="Which results in my report are outside the reference range?">
+          🔍 Which results are outside range?
+        </button>
+        <button type="button" class="chip-btn chat-quick-chip" data-prompt="Explain this report in simple language for a patient.">
+          📖 Explain report in simple terms
+        </button>
+        <button type="button" class="chip-btn chat-quick-chip" data-prompt="What questions should I prepare to ask my doctor during my consultation?">
+          👨‍⚕️ Questions for my doctor
+        </button>
+      </div>
+
+      <!-- Input Form -->
+      <form id="reportChatForm" class="p-3 bg-white border-top d-flex gap-2">
+        <input type="text" id="chatUserInput" class="form-control" placeholder="Ask a question about your report..." required>
+        <button type="submit" id="sendChatBtn" class="btn btn-medilens">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </form>
+    </div>
+
+    <div class="mt-2 text-center text-muted small" style="font-size: 0.75rem;">
+      <i class="bi bi-shield-lock me-1"></i> MediLens Assistant answers strictly for educational comprehension. Does not diagnose or prescribe.
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Medical Report — MediLens AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      
+      <!-- Page Header -->
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark mb-2">Upload Medical Report</h2>
+        <p class="text-muted">
+          Upload your medical document (PDF, PNG, JPG, JPEG) or paste the clinical text for instant AI analysis.
+        </p>
+      </div>
+
+      <!-- Error Alert Box -->
+      <div id="uploadErrorAlert" class="alert alert-danger d-none glass-card mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <span id="uploadErrorText">Error processing document.</span>
+        </div>
+      </div>
+
+      <!-- Main Upload Container Card -->
+      <div class="glass-card p-4 p-md-5 mb-4">
+        
+        <!-- Navigation Tabs: File Upload vs Text Input -->
+        <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-3 border" id="uploadTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold py-2" id="file-tab" data-bs-toggle="tab" data-bs-target="#fileTabPane" type="button" role="tab">
+              <i class="bi bi-cloud-arrow-up me-1"></i> Upload File (PDF / Image)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-2" id="text-tab" data-bs-toggle="tab" data-bs-target="#textTabPane" type="button" role="tab">
+              <i class="bi bi-textarea-t me-1"></i> Paste Medical Text
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="uploadTabContent">
+          
+          <!-- Tab 1: File Upload -->
+          <div class="tab-pane fade show active" id="fileTabPane" role="tabpanel">
+            
+            <!-- Drag and Drop Dropzone -->
+            <div class="upload-dropzone" id="uploadDropzone">
+              <input type="file" id="reportFileInput" class="d-none" accept=".pdf,.png,.jpg,.jpeg,.txt">
+              <div class="upload-icon-circle">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </div>
+              <h5 class="fw-bold text-dark mb-1">Drag & Drop your report here</h5>
+              <p class="text-muted small mb-3">Supports PDF, PNG, JPG, JPEG, or TXT up to 16 MB</p>
+              <button type="button" class="btn btn-medilens-outline btn-sm">
+                <i class="bi bi-folder2-open me-1"></i> Browse Files
+              </button>
+            </div>
+
+            <!-- File Selected Preview Card -->
+            <div id="filePreviewCard" class="card border border-primary-subtle bg-light p-3 rounded-3 d-none">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                  <i id="previewFileIcon" class="bi bi-file-earmark-pdf text-danger fs-2"></i>
+                  <div>
+                    <div id="previewFileName" class="fw-bold text-dark text-truncate" style="max-width: 320px;">report.pdf</div>
+                    <div id="previewFileSize" class="text-muted small">0 KB</div>
+                  </div>
+                </div>
+                <button type="button" id="removeFileBtn" class="btn btn-sm btn-outline-danger" title="Remove File">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-4 text-center">
+              <button type="button" id="analyzeBtn" class="btn btn-medilens px-5 py-2" disabled>
+                <i class="bi bi-cpu me-1"></i> Analyze Medical Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Direct Text Input -->
+          <div class="tab-pane fade" id="textTabPane" role="tabpanel">
+            <div class="mb-3">
+              <label for="rawReportText" class="form-label fw-bold text-dark">Paste Report / Lab Summary Text</label>
+              <textarea class="form-control" id="rawReportText" rows="8" placeholder="Example:
+Patient Name: Rahul Sharma, Age: 45, Gender: Male
+Hemoglobin: 10.2 g/dL (Reference: 12.0 - 16.5)
+Total Leukocyte Count (WBC): 6800 cells/mcL (Reference: 4000 - 11000)
+Fasting Blood Glucose: 125 mg/dL (Reference: 70 - 99)
+Serum Creatinine: 0.9 mg/dL (Reference: 0.6 - 1.2)"></textarea>
+            </div>
+            <div class="text-center">
+              <button type="button" id="analyzeTextBtn" class="btn btn-medilens px-5 py-2">
+                <i class="bi bi-cpu me-1"></i> Analyze Pasted Text
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Progressive Loading State -->
+        <div id="uploadProgressContainer" class="mt-4 d-none">
+          <div class="d-flex justify-content-between text-muted small mb-1">
+            <span id="progressStatusText" class="fw-semibold text-primary">Processing report...</span>
+            <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 25%;"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Demo Samples -->
+      <div class="glass-card p-4">
+        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-lightning-charge text-warning me-1"></i> Try Demo Sample Reports</h6>
+        <p class="text-muted small mb-3">Don't have a report handy? Test MediLens AI instantly with real clinical samples:</p>
+        
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('sample_report', sample_id='sample_1') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-file-earmark-medical me-1"></i> Complete Blood Count & Glucose (Jan)
+          </a>
+          <a href="{{ url_for('sample_report', sample_id='sample_2') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-file-earmark-check me-1"></i> Follow-up CBC & Metabolic (Jun)
+          </a>
+        </div>
+      </div>
+
+      <!-- Privacy Notice -->
+      <div class="mt-4 text-center text-muted small">
+        <i class="bi bi-lock me-1"></i> <strong>Privacy Assurance:</strong> Your uploaded documents are processed securely and not shared with third-party advertising networks.
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

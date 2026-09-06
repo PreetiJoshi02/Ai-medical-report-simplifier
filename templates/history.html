@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Report History — MediLens AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold text-dark mb-1">Report History</h2>
+      <p class="text-muted small mb-0">Browse and manage previously analyzed medical reports.</p>
+    </div>
+    <a href="{{ url_for('upload_page') }}" class="btn btn-medilens">
+      <i class="bi bi-cloud-arrow-up me-1"></i> Upload New Report
+    </a>
+  </div>
+
+  <!-- History Table Card -->
+  <div class="glass-card p-4">
+    {% if reports %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Patient & File</th>
+            <th scope="col">Date Analyzed</th>
+            <th scope="col">Source Type</th>
+            <th scope="col">Tests Analyzed</th>
+            <th scope="col">Status Summary</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">
+                <i class="bi bi-person text-primary me-1"></i>{{ r.patient_name }}
+              </div>
+              <small class="text-muted">{{ r.filename }}</small>
+            </td>
+            <td>
+              <small class="text-muted">{{ r.created_at }}</small>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ r.source_type }}</span>
+            </td>
+            <td>
+              <span class="fw-bold text-dark">{{ r.total_tests }}</span> <small class="text-muted">parameters</small>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                  {{ r.normal_count }} Normal
+                </span>
+                {% if r.abnormal_count > 0 %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                  {{ r.abnormal_count }} Out of range
+                </span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <a href="{{ url_for('view_dashboard', report_id=r.id) }}" class="btn btn-sm btn-outline-primary" title="View Dashboard">
+                  <i class="bi bi-eye"></i> View
+                </a>
+                <a href="{{ url_for('download_report_pdf', report_id=r.id) }}" class="btn btn-sm btn-outline-secondary" title="Download PDF">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                </a>
+                <form method="POST" action="{{ url_for('delete_report_route', report_id=r.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this report from history?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Report">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-folder-x fs-1 text-muted mb-3 d-block"></i>
+      <h5 class="fw-bold text-dark">No reports saved in history</h5>
+      <p class="text-muted small mb-3">Upload a medical document or test with our demo samples.</p>
+      <a href="{{ url_for('upload_page') }}" class="btn btn-medilens btn-sm">
+        <i class="bi bi-upload me-1"></i> Upload Report Now
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
